@@ -7,7 +7,7 @@ const WEEKDAYS = ["Mon", "Wed", "Fri"];
 type Cell = { key: string; date: Date; status: "checked" | "missed" | "empty" | "future" };
 
 function formatLong(d: Date) {
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getDate()} ${MONTHS[d.getMonth()]!} ${d.getFullYear()}`;
 }
 
 export function ContributionGrid({
@@ -60,7 +60,7 @@ export function ContributionGrid({
       if (!first) return;
       const m = first.date.getMonth();
       if (m !== lastMonth) {
-        labels.push({ index: i, label: MONTHS[m] });
+        labels.push({ index: i, label: MONTHS[m]! });
         lastMonth = m;
       }
     });
