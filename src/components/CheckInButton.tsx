@@ -22,8 +22,8 @@ export function CheckInButton({
   return (
     <div className="flex flex-col items-center gap-3">
       <motion.button
-        whileHover={disabled ? undefined : { scale: 1.03 }}
-        whileTap={disabled ? undefined : { scale: 0.97 }}
+        whileHover={{ scale: disabled ? 1 : 1.03 }}
+        whileTap={{ scale: disabled ? 1 : 0.97 }}
         disabled={disabled}
         onClick={onCheckIn}
         className={[
