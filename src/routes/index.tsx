@@ -12,6 +12,9 @@ import { ContributionGrid } from "@/components/ContributionGrid";
 import { CheckInButton } from "@/components/CheckInButton";
 import { StreakBrokenModal } from "@/components/StreakBrokenModal";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { HabitCard } from "@/components/HabitCard";
+import { useHabits } from "@/hooks/use-habits";
+import { HABITS } from "@/lib/habits";
 import { MESSAGES } from "@/lib/messages";
 import {
   applyCheckIn,

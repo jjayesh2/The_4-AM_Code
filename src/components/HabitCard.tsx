@@ -59,7 +59,7 @@ export function HabitCard({
         <span>Total · {state.totalCheckIns}</span>
       </div>
 
-      <MiniHeatmap history={state.history} today={new Date().toLocaleDateString("en-CA")} />
+      <MiniHeatmap history={state.history} today={todayKey()} />
 
       <motion.button
         whileHover={{ scale: state.checkedToday ? 1 : 1.02 }}
