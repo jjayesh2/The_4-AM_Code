@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      checkins: {
+        Row: {
+          category: string
+          created_at: string
+          date: string
+          id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          date: string
+          id?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          date?: string
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       streak_data: {
         Row: {
           current_streak: number
