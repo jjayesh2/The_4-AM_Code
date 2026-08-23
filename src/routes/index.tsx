@@ -12,6 +12,9 @@ import { ContributionGrid } from "@/components/ContributionGrid";
 import { CheckInButton } from "@/components/CheckInButton";
 import { StreakBrokenModal } from "@/components/StreakBrokenModal";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { HabitCard } from "@/components/HabitCard";
+import { useHabits } from "@/hooks/use-habits";
+import { HABITS } from "@/lib/habits";
 import { MESSAGES } from "@/lib/messages";
 import {
   applyCheckIn,
@@ -83,6 +86,8 @@ function Home() {
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
+
+  const habits = useHabits(session?.user.id);
 
   const save = useCallback(async (next: StreakRow) => {
     const { error } = await supabase.from("streak_data").upsert({
@@ -254,6 +259,31 @@ function Home() {
         </section>
 
         <ContributionGrid history={row?.history ?? []} today={today} />
+
+        {/* Your Streaks — secondary habit trackers */}
+        <section>
+          <motion.h2
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="mb-6 text-center font-display text-lg font-bold uppercase tracking-[0.3em] text-primary"
+          >
+            Your Streaks
+          </motion.h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {HABITS.map((h) => (
+              <HabitCard
+                key={h.id}
+                icon={h.icon}
+                name={h.name}
+                state={habits.states[h.id]}
+                loading={habits.loading}
+                onCheckIn={() => habits.checkIn(h.id)}
+              />
+            ))}
+          </div>
+        </section>
 
         <footer className="pb-6 text-center text-xs text-muted-foreground">
           Wake between 3:00 and 5:00 AM. Check in. Repeat.
