@@ -3,6 +3,7 @@ import confetti from "canvas-confetti";
 
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { MiniHeatmap } from "@/components/MiniHeatmap";
+import { todayKey } from "@/lib/streak";
 import type { HabitState } from "@/lib/habits";
 
 export function HabitCard({

@@ -87,6 +87,8 @@ function Home() {
     return () => clearInterval(id);
   }, []);
 
+  const habits = useHabits(session?.user.id);
+
   const save = useCallback(async (next: StreakRow) => {
     const { error } = await supabase.from("streak_data").upsert({
       user_id: next.user_id,
