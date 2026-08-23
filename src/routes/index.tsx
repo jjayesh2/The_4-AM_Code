@@ -260,6 +260,31 @@ function Home() {
 
         <ContributionGrid history={row?.history ?? []} today={today} />
 
+        {/* Your Streaks — secondary habit trackers */}
+        <section>
+          <motion.h2
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="mb-6 text-center font-display text-lg font-bold uppercase tracking-[0.3em] text-primary"
+          >
+            Your Streaks
+          </motion.h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {HABITS.map((h) => (
+              <HabitCard
+                key={h.id}
+                icon={h.icon}
+                name={h.name}
+                state={habits.states[h.id]}
+                loading={habits.loading}
+                onCheckIn={() => habits.checkIn(h.id)}
+              />
+            ))}
+          </div>
+        </section>
+
         <footer className="pb-6 text-center text-xs text-muted-foreground">
           Wake between 3:00 and 5:00 AM. Check in. Repeat.
         </footer>
