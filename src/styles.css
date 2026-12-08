@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * 4 AM Empire design system — dark, glassmorphic, neon emerald.
+ * 4 AM Empire design system — original hero-comic theme: deep navy, hero red, gold and electric blue.
  * All colors are oklch tokens. Never hardcode colors in components.
  */
 
@@ -37,40 +37,45 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+  --color-energy: var(--energy);
   --color-grid-empty: var(--grid-empty);
   --color-grid-future: var(--grid-future);
   --color-grid-checked: var(--grid-checked);
   --color-grid-missed: var(--grid-missed);
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Oswald", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --radius: 1rem;
-  --background: oklch(0.145 0.004 285.8);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0.005 285.8 / 60%);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.19 0.005 285.8);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.723 0.192 149.6);
-  --primary-foreground: oklch(0.145 0.004 285.8);
-  --secondary: oklch(0.25 0.01 285.8);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.24 0.006 285.8);
-  --muted-foreground: oklch(0.68 0.01 285.8);
-  --accent: oklch(0.78 0.15 165);
-  --accent-foreground: oklch(0.145 0.004 285.8);
-  --destructive: oklch(0.637 0.237 25.3);
+  --radius: 0.75rem;
+  --background: oklch(0.13 0.035 265);
+  --foreground: oklch(0.975 0.005 90);
+  --card: oklch(0.19 0.045 265 / 78%);
+  --card-foreground: oklch(0.975 0.005 90);
+  --popover: oklch(0.18 0.045 265);
+  --popover-foreground: oklch(0.975 0.005 90);
+  /* Hero red */
+  --primary: oklch(0.62 0.235 27);
+  --primary-foreground: oklch(0.985 0.005 90);
+  --secondary: oklch(0.25 0.05 265);
+  --secondary-foreground: oklch(0.975 0.005 90);
+  --muted: oklch(0.24 0.04 265);
+  --muted-foreground: oklch(0.72 0.03 265);
+  /* Gold */
+  --accent: oklch(0.82 0.155 85);
+  --accent-foreground: oklch(0.15 0.03 265);
+  --destructive: oklch(0.58 0.24 25);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.723 0.192 149.6);
-  --grid-empty: oklch(0.24 0.006 285.8);
-  --grid-future: oklch(0.2 0.005 285.8);
-  --grid-checked: oklch(0.723 0.192 149.6);
-  --grid-missed: oklch(0.55 0.2 25.3);
-  --glow-primary: 0 0 24px oklch(0.723 0.192 149.6 / 45%), 0 0 60px oklch(0.723 0.192 149.6 / 22%);
+  --border: oklch(0.82 0.155 85 / 28%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.82 0.155 85);
+  --energy: oklch(0.7 0.19 245);
+  --grid-empty: oklch(0.26 0.04 265);
+  --grid-future: oklch(0.2 0.035 265);
+  --grid-checked: oklch(0.82 0.155 85);
+  --grid-missed: oklch(0.42 0.17 25);
+  --glow-primary: 0 0 22px oklch(0.62 0.235 27 / 55%), 0 0 60px oklch(0.62 0.235 27 / 25%);
+  --glow-gold: 0 0 22px oklch(0.82 0.155 85 / 50%), 0 0 54px oklch(0.82 0.155 85 / 22%);
 }
 
 .dark {
@@ -98,13 +103,18 @@
   }
 }
 
+/* Comic panel: hard offset shadow, gold edge, halftone dots. */
 @utility glass {
-  background: color-mix(in oklab, var(--card) 70%, transparent);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(18px) saturate(140%);
+  position: relative;
+  background:
+    radial-gradient(circle at 1px 1px, oklch(1 0 0 / 5%) 1px, transparent 0) 0 0 / 10px 10px,
+    linear-gradient(160deg, oklch(0.21 0.05 265 / 92%), oklch(0.15 0.04 265 / 92%));
+  border: 2px solid var(--border);
+  backdrop-filter: blur(10px) saturate(130%);
   box-shadow:
-    0 10px 40px oklch(0 0 0 / 45%),
-    inset 0 1px 0 oklch(1 0 0 / 6%);
+    5px 5px 0 oklch(0.62 0.235 27 / 70%),
+    0 14px 40px oklch(0 0 0 / 50%),
+    inset 0 1px 0 oklch(1 0 0 / 8%);
 }
 
 @utility glow-primary {
@@ -112,15 +122,22 @@
 }
 
 @utility text-glow {
-  text-shadow: 0 0 30px oklch(0.723 0.192 149.6 / 55%);
+  text-shadow:
+    0 0 28px oklch(0.62 0.235 27 / 60%),
+    2px 2px 0 oklch(0.1 0.03 265);
+}
+
+@utility text-gold {
+  color: var(--accent);
+  text-shadow: 0 0 26px oklch(0.82 0.155 85 / 45%), 2px 2px 0 oklch(0.1 0.03 265);
 }
 
 @utility aurora {
   background:
-    radial-gradient(60% 50% at 20% 15%, oklch(0.723 0.192 149.6 / 18%) 0%, transparent 70%),
-    radial-gradient(50% 45% at 85% 25%, oklch(0.7 0.15 190 / 14%) 0%, transparent 70%),
-    radial-gradient(60% 60% at 50% 100%, oklch(0.6 0.16 150 / 12%) 0%, transparent 70%);
-  animation: aurora-drift 24s ease-in-out infinite alternate;
+    radial-gradient(60% 50% at 15% 10%, oklch(0.7 0.19 245 / 22%) 0%, transparent 70%),
+    radial-gradient(50% 45% at 90% 20%, oklch(0.62 0.235 27 / 18%) 0%, transparent 70%),
+    radial-gradient(70% 60% at 50% 105%, oklch(0.62 0.235 27 / 26%) 0%, transparent 70%);
+  animation: aurora-drift 18s ease-in-out infinite alternate;
 }
 
 @keyframes aurora-drift {
@@ -149,13 +166,116 @@
 @keyframes pulse-glow {
   0%,
   100% {
-    box-shadow: 0 0 22px oklch(0.723 0.192 149.6 / 40%);
+    box-shadow: 0 0 20px oklch(0.62 0.235 27 / 45%), 4px 4px 0 oklch(0.82 0.155 85);
   }
   50% {
-    box-shadow: 0 0 46px oklch(0.723 0.192 149.6 / 75%);
+    box-shadow: 0 0 44px oklch(0.62 0.235 27 / 85%), 4px 4px 0 oklch(0.82 0.155 85);
   }
 }
 
 @utility pulse-glow {
-  animation: pulse-glow 2.4s ease-in-out infinite;
+  animation: pulse-glow 2.2s ease-in-out infinite;
+}
+
+/* Energy rings rotating in the background. */
+@keyframes spin-slow {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes spin-slow-rev {
+  to {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes speed-lines {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 -240px;
+  }
+}
+
+@keyframes lightning {
+  0%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  93% {
+    opacity: 0.55;
+  }
+  94% {
+    opacity: 0.05;
+  }
+  96% {
+    opacity: 0.4;
+  }
+}
+
+/* Light sweep across a button. */
+@keyframes shine {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  60%,
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 35%), transparent);
+    animation: shine 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes title-pop {
+  0% {
+    transform: scale(0.9) rotate(-1.5deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04) rotate(0.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+@utility title-pop {
+  animation: title-pop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora,
+  .pulse-glow,
+  .shine::after,
+  .title-pop,
+  [data-bg-motion] {
+    animation: none !important;
+  }
 }

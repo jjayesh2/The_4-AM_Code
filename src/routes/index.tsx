@@ -12,6 +12,10 @@ import { ContributionGrid } from "@/components/ContributionGrid";
 import { CheckInButton } from "@/components/CheckInButton";
 import { StreakBrokenModal } from "@/components/StreakBrokenModal";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { HabitCard } from "@/components/HabitCard";
+import { GoalBars, WeekSummary } from "@/components/Progress";
+import { useHabits } from "@/hooks/use-habits";
+import { HABITS } from "@/lib/habits";
 import { MESSAGES } from "@/lib/messages";
 import {
   applyCheckIn,
@@ -84,6 +88,8 @@ function Home() {
     return () => clearInterval(id);
   }, []);
 
+  const habits = useHabits(session?.user.id);
+
   const save = useCallback(async (next: StreakRow) => {
     const { error } = await supabase.from("streak_data").upsert({
       user_id: next.user_id,
@@ -142,9 +148,9 @@ function Home() {
     const next = applyCheckIn(row);
     setRow(next);
     setPulse((p) => p + 1);
-    confetti({ particleCount: 160, spread: 90, origin: { y: 0.6 }, colors: ["#22C55E", "#4ADE80", "#FFFFFF"] });
+    confetti({ particleCount: 160, spread: 90, origin: { y: 0.6 }, colors: ["#E23636", "#F5C542", "#FFFFFF", "#3B9BF0"] });
     setTimeout(
-      () => confetti({ particleCount: 90, spread: 120, origin: { y: 0.4 }, colors: ["#22C55E", "#10B981"] }),
+      () => confetti({ particleCount: 90, spread: 120, origin: { y: 0.4 }, colors: ["#E23636", "#F5C542"] }),
       250,
     );
     await save(next);
@@ -184,7 +190,7 @@ function Home() {
 
       <div className="mx-auto flex max-w-5xl flex-col gap-14 px-4 py-10 sm:px-6 sm:py-16">
         <header className="flex items-center justify-between">
-          <span className="font-display text-sm font-bold uppercase tracking-[0.3em] text-primary">
+          <span className="font-display text-base font-bold uppercase tracking-[0.3em] text-gold">
             4 AM Empire
           </span>
           <button
@@ -201,9 +207,9 @@ function Home() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl"
+            className="title-pop font-display text-4xl font-bold uppercase leading-tight tracking-wide sm:text-6xl"
           >
-            🚀 Unstoppable Mode:{" "}
+            ⚡ Assemble Mode:{" "}
             <span className="text-primary text-glow">Activated.</span>
           </motion.h1>
           <motion.p
@@ -247,13 +253,40 @@ function Home() {
 
         {/* Daily message */}
         <section className="glass rounded-3xl px-6 py-10 text-center sm:px-12 sm:py-14">
-          <p className="mb-4 text-[0.65rem] uppercase tracking-[0.3em] text-primary">
+          <p className="mb-4 text-[0.65rem] uppercase tracking-[0.3em] text-accent">
             Today's fuel
           </p>
           <p className="font-display text-2xl font-bold leading-snug sm:text-4xl">{message}</p>
         </section>
 
         <ContributionGrid history={row?.history ?? []} today={today} />
+
+        {/* Your Streaks — secondary habit trackers */}
+        <section>
+          <motion.h2
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="mb-6 text-center font-display text-xl font-bold uppercase tracking-[0.3em] text-gold"
+          >
+            Your Streaks
+          </motion.h2>
+          <WeekSummary states={habits.states} />
+          <GoalBars states={habits.states} />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {HABITS.map((h) => (
+              <HabitCard
+                key={h.id}
+                habit={h}
+                state={habits.states[h.id]}
+                loading={habits.loading}
+                latestNote={habits.latestNote(h.id)}
+                onCheckIn={(opts) => habits.checkIn(h.id, opts)}
+              />
+            ))}
+          </div>
+        </section>
 
         <footer className="pb-6 text-center text-xs text-muted-foreground">
           Wake between 3:00 and 5:00 AM. Check in. Repeat.
