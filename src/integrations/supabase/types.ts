@@ -20,6 +20,8 @@ export type Database = {
           created_at: string
           date: string
           id: string
+          minutes: number
+          note: string | null
           status: string
           user_id: string
         }
@@ -29,6 +31,8 @@ export type Database = {
           created_at?: string
           date: string
           id?: string
+          minutes?: number
+          note?: string | null
           status?: string
           user_id: string
         }
@@ -37,6 +41,8 @@ export type Database = {
           created_at?: string
           date?: string
           id?: string
+          minutes?: number
+          note?: string | null
           status?: string
           user_id?: string
         }
@@ -45,6 +51,7 @@ export type Database = {
       streak_data: {
         Row: {
           current_streak: number
+          gym_rest_weekday: number
           history: NonNullable<Json>
           last_evaluated_date: string | null
           longest_streak: number
@@ -55,6 +62,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           current_streak?: number
+          gym_rest_weekday?: number
           history?: NonNullable<Json>
           last_evaluated_date?: string | null
           longest_streak?: number
@@ -64,6 +72,7 @@ export type Database = {
         }
         Update: {
           current_streak?: number
+          gym_rest_weekday?: number
           history?: NonNullable<Json>
           last_evaluated_date?: string | null
           longest_streak?: number
