@@ -32,8 +32,8 @@ export function AuthCard() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-16">
-      <div className="glass w-full max-w-md rounded-3xl p-8">
-        <h1 className="font-display text-3xl font-bold tracking-tight">
+      <div className="glass w-full max-w-md rounded-2xl p-8">
+        <h1 className="title-pop font-display text-4xl font-bold uppercase tracking-wide">
           4 AM <span className="text-primary text-glow">Empire</span>
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
