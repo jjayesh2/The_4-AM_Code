@@ -1,2 +1,0 @@
-ALTER TABLE public.streak_data ADD COLUMN gym_rest_weekday smallint NOT NULL DEFAULT 0;
-ALTER TABLE public.streak_data ADD CONSTRAINT streak_data_gym_rest_weekday_check CHECK (gym_rest_weekday BETWEEN 0 AND 6);

@@ -8,7 +8,3 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
-
-## Architecture decisions
-
-- Persist habit entries through the existing authenticated browser client and keep streak calculations in pure client-side helpers, preserving row-level access and cross-device sync without scheduled jobs.
