@@ -10,8 +10,9 @@ export type StreakRow = {
   last_evaluated_date: string | null;
 };
 
-export const CHECK_IN_START_HOUR = 3;
-export const CHECK_IN_END_HOUR = 5; // exclusive (03:00:00 - 04:59:59)
+export const CHECK_IN_START_MINUTES = 3 * 60; // 03:00
+export const CHECK_IN_END_MINUTES = 5 * 60 + 30; // exclusive (03:00:00 - 05:29:59)
+export const CHECK_IN_WINDOW_LABEL = "03:00 – 05:30";
 
 export function toDateKey(d: Date): string {
   const y = d.getFullYear();
@@ -25,8 +26,8 @@ export function todayKey(now = new Date()): string {
 }
 
 export function isCheckInWindowOpen(now = new Date()): boolean {
-  const h = now.getHours();
-  return h >= CHECK_IN_START_HOUR && h < CHECK_IN_END_HOUR;
+  const m = now.getHours() * 60 + now.getMinutes();
+  return m >= CHECK_IN_START_MINUTES && m < CHECK_IN_END_MINUTES;
 }
 
 export function dayOfYear(now = new Date()): number {
@@ -40,7 +41,7 @@ export function statusFor(history: HistoryEntry[], date: string): HistoryStatus 
 
 /**
  * Client-side streak evaluation. Marks the previously evaluated day as missed
- * when no check-in was recorded for it and the 5 AM window has passed.
+ * when no check-in was recorded for it and the 05:30 window has passed.
  */
 export function checkAndUpdateStreak(row: StreakRow, now = new Date()) {
   const today = todayKey(now);
@@ -56,7 +57,7 @@ export function checkAndUpdateStreak(row: StreakRow, now = new Date()) {
   if (last && last < today) {
     const hasChecked = history.some((h) => h.date === last && h.status === "checked");
     if (!hasChecked) {
-      // The 3-5 AM window of that day is long gone since today is a later day.
+      // The 03:00-05:30 window of that day is long gone since today is a later day.
       if (!history.some((h) => h.date === last)) {
         history = [...history, { date: last, status: "missed" as const }];
       }
