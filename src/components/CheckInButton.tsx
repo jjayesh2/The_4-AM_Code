@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
 
+import { CHECK_IN_WINDOW_LABEL } from "@/lib/streak";
+
 export function CheckInButton({
   open,
   alreadyCheckedIn,
@@ -36,7 +38,7 @@ export function CheckInButton({
         {saving ? "Saving…" : label}
       </motion.button>
       <p className="text-xs text-muted-foreground">
-        Check-in window: 03:00 – 04:59 your local time.
+        Check-in window: {CHECK_IN_WINDOW_LABEL} your local time.
       </p>
     </div>
   );
