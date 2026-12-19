@@ -13,8 +13,16 @@ import { CheckInButton } from "@/components/CheckInButton";
 import { StreakBrokenModal } from "@/components/StreakBrokenModal";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { HabitCard } from "@/components/HabitCard";
-import { GoalBars, WeekSummary } from "@/components/Progress";
+import { SideNav } from "@/components/dashboard/SideNav";
+import { LogPanels } from "@/components/dashboard/LogPanels";
+import {
+  AllHabitsCard, EnergyCard, GoalsCard, HabitsLineCard, LifeBalanceCard,
+  NumbersCard, VisionCard, WeekTasksCard,
+} from "@/components/dashboard/widgets";
 import { useHabits } from "@/hooks/use-habits";
+import { useDailyLogs } from "@/hooks/use-daily-logs";
+import { nowHHMM } from "@/lib/daily";
+import { buildTracked } from "@/lib/insights";
 import { HABITS } from "@/lib/habits";
 import { MESSAGES } from "@/lib/messages";
 import {
@@ -35,13 +43,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Track your 3–5 AM wake-up streak with a GitHub-style year calendar, live countdown and daily discipline fuel. Synced across every device.",
+          "Track your 03:00–05:30 wake-up streak with a GitHub-style year calendar, live countdown and daily discipline fuel. Synced across every device.",
       },
       { property: "og:title", content: "4 AM Empire — Wake Up Early, Track Your Streak" },
       {
         property: "og:description",
         content:
-          "Every sunrise you conquer rewrites your future. Check in between 3 and 5 AM and build an unbreakable streak.",
+          "Every sunrise you conquer rewrites your future. Check in between 3:00 and 5:30 AM and build an unbreakable streak.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -89,6 +97,7 @@ function Home() {
   }, []);
 
   const habits = useHabits(session?.user.id);
+  const daily = useDailyLogs(session?.user.id);
 
   const save = useCallback(async (next: StreakRow) => {
     const { error } = await supabase.from("streak_data").upsert({
@@ -154,6 +163,7 @@ function Home() {
       250,
     );
     await save(next);
+    if (!daily.today.wake_time) void daily.save({ wake_time: nowHHMM() });
     setSaving(false);
   };
 
@@ -179,102 +189,94 @@ function Home() {
 
   const message = MESSAGES[dayOfYear() % MESSAGES.length]!;
   const checkedToday = row ? statusFor(row.history, today) === "checked" : false;
+  const year = new Date().getFullYear();
+  const wakeHistory = row?.history ?? [];
+  const tracked = buildTracked(wakeHistory, habits.states, daily.logs);
+  const wakeThisYear = wakeHistory.filter((h) => h.status === "checked" && h.date.startsWith(`${year}`)).length;
 
   return (
-    <main className="relative min-h-screen">
+    <main id="top" className="relative min-h-screen">
       <AmbientBackground />
+      <SideNav onSignOut={() => supabase.auth.signOut()} />
 
       <AnimatePresence>
         {broken && <StreakBrokenModal onClose={() => setBroken(false)} />}
       </AnimatePresence>
 
-      <div className="mx-auto flex max-w-5xl flex-col gap-14 px-4 py-10 sm:px-6 sm:py-16">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-28 pt-8 sm:px-6 lg:pb-12 lg:pl-24 lg:pr-8">
         <header className="flex items-center justify-between">
-          <span className="font-display text-base font-bold uppercase tracking-[0.3em] text-gold">
-            4 AM Empire
-          </span>
-          <button
-            onClick={() => supabase.auth.signOut()}
-            className="rounded-full border border-border px-4 py-1.5 text-xs text-muted-foreground transition hover:border-primary hover:text-primary"
-          >
-            Sign out
-          </button>
+          <span className="font-display text-base font-bold uppercase tracking-[0.3em] text-gold">4 AM Empire</span>
+          <span className="label-caps">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span>
         </header>
 
-        {/* Hero */}
-        <section className="text-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="title-pop font-display text-4xl font-bold uppercase leading-tight tracking-wide sm:text-6xl"
-          >
-            ⚡ Assemble Mode:{" "}
-            <span className="text-primary text-glow">Activated.</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-            className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground sm:text-base"
-          >
-            Every sunrise you conquer rewrites your future.
-          </motion.p>
+        {/* Row 1 — vision + year in numbers */}
+        <div className="grid gap-5 lg:grid-cols-12">
+          <VisionCard affirmation={habits.latestNote("affirmation")} />
+          <NumbersCard
+            year={year}
+            streak={row?.current_streak ?? 0}
+            longest={row?.longest_streak ?? 0}
+            total={row?.total_check_ins ?? 0}
+            states={habits.states}
+            logs={daily.logs}
+          />
+        </div>
 
+        {/* Row 2 — the 4 AM check-in (unchanged behaviour) */}
+        <section className="glass rounded-[1.6rem] px-5 py-8 text-center sm:px-10">
           <motion.div
             key={pulse}
             ref={streakRef}
             initial={pulse ? { scale: 1 } : false}
-            animate={pulse ? { scale: [1, 1.14, 1] } : {}}
+            animate={pulse ? { scale: [1, 1.1, 1] } : {}}
             transition={{ duration: 0.7 }}
-            className="mt-10 inline-flex flex-col items-center"
+            className="inline-flex flex-col items-center"
           >
-            <div className="font-display text-6xl font-black tracking-tight text-primary text-glow sm:text-8xl">
+            <div className="font-display text-5xl font-bold tracking-tight text-gold sm:text-7xl">
               🔥 {loading ? 0 : <AnimatedNumber value={row?.current_streak ?? 0} />} Days
             </div>
-            <div className="mt-4 flex gap-6 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="mt-3 flex gap-6 text-xs uppercase tracking-[0.2em] text-muted-foreground">
               <span>Longest · {row?.longest_streak ?? 0}</span>
               <span>Total · {row?.total_check_ins ?? 0}</span>
             </div>
           </motion.div>
+          <div className="mt-8"><Countdown /></div>
+          <div className="mt-8 flex justify-center">
+            <CheckInButton open={windowOpen} alreadyCheckedIn={checkedToday} saving={saving} onCheckIn={handleCheckIn} />
+          </div>
+          <p className="mx-auto mt-8 max-w-2xl font-display text-xl italic text-muted-foreground sm:text-2xl">{message}</p>
         </section>
 
-        <Countdown />
+        {/* Row 3 — bento widgets */}
+        <div className="grid gap-5 lg:grid-cols-12">
+          <WeekTasksCard tracked={tracked} today={today} />
+          <HabitsLineCard tracked={tracked} today={today} />
+          <LifeBalanceCard tracked={tracked} today={today} />
+          <AllHabitsCard tracked={tracked} today={today} />
+          <GoalsCard states={habits.states} logs={daily.logs} today={today} wakeTotalThisYear={wakeThisYear} />
+          <EnergyCard tracked={tracked} logs={daily.logs} today={today} />
+        </div>
 
-        {/* Check-in */}
-        <section className="flex justify-center">
-          <CheckInButton
-            open={windowOpen}
-            alreadyCheckedIn={checkedToday}
-            saving={saving}
-            onCheckIn={handleCheckIn}
-          />
-        </section>
+        {/* New daily trackers */}
+        <LogPanels
+          log={daily.today}
+          save={daily.save}
+          available={daily.available}
+          gymChecked={habits.states.gym.checkedToday}
+          onGymSession={() => {
+            if (!habits.states.gym.checkedToday) {
+              confetti({ particleCount: 100, spread: 85, origin: { y: 0.7 }, colors: ["#EEF3E2", "#E8C98B", "#FFFFFF", "#8FB8FF"] });
+              void habits.checkIn("gym");
+            }
+          }}
+        />
 
-        {/* Daily message */}
-        <section className="glass rounded-3xl px-6 py-10 text-center sm:px-12 sm:py-14">
-          <p className="mb-4 text-[0.65rem] uppercase tracking-[0.3em] text-accent">
-            Today's fuel
-          </p>
-          <p className="font-display text-2xl font-bold leading-snug sm:text-4xl">{message}</p>
-        </section>
+        <div id="map" className="scroll-mt-6"><ContributionGrid history={row?.history ?? []} today={today} /></div>
 
-        <ContributionGrid history={row?.history ?? []} today={today} />
-
-        {/* Your Streaks — secondary habit trackers */}
-        <section>
-          <motion.h2
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="mb-6 text-center font-display text-xl font-bold uppercase tracking-[0.3em] text-gold"
-          >
-            Your Streaks
-          </motion.h2>
-          <WeekSummary states={habits.states} />
-          <GoalBars states={habits.states} />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Your Streaks — all habit trackers, data untouched */}
+        <section id="streaks" className="scroll-mt-6">
+          <h2 className="mb-6 text-center font-display text-xl font-bold uppercase tracking-[0.3em] text-gold">Your Streaks</h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {HABITS.map((h) => (
               <HabitCard
                 key={h.id}
@@ -289,7 +291,7 @@ function Home() {
         </section>
 
         <footer className="pb-6 text-center text-xs text-muted-foreground">
-          Wake between 3:00 and 5:00 AM. Check in. Repeat.
+          Wake between 3:00 and 5:30 AM. Check in. Repeat.
         </footer>
       </div>
     </main>
