@@ -38,7 +38,7 @@ export function WeekSummary({ states }: { states: States }) {
   );
 }
 
-const GOALS = [
+export const GOALS = [
   { label: "DSA — medium level", id: "dsa" as const, start: "2026-12-08", end: "2027-05-31" },
   { label: "Java AI developer", id: "development" as const, start: "2026-12-08", end: "2027-07-31" },
 ];
