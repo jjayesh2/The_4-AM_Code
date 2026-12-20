@@ -50,6 +50,7 @@ export type Database = {
       }
       daily_logs: {
         Row: {
+          chalisa_count: number
           created_at: string
           date: string
           diet: NonNullable<Json>
@@ -66,6 +67,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          chalisa_count?: number
           created_at?: string
           date: string
           diet?: NonNullable<Json>
@@ -81,6 +83,7 @@ export type Database = {
           water_ml?: number
         }
         Update: {
+          chalisa_count?: number
           created_at?: string
           date?: string
           diet?: NonNullable<Json>
