@@ -48,6 +48,7 @@
 
 :root {
   --radius: 1.25rem;
+  --font-deva: "Noto Serif Devanagari", "Tiro Devanagari Hindi", serif;
   --background: oklch(0.2 0.03 235);
   --foreground: oklch(0.96 0.008 200);
   --card: oklch(1 0 0 / 7%);
@@ -285,7 +286,53 @@
   .pulse-glow,
   .shine::after,
   .title-pop,
-  [data-bg-motion] {
+  [data-bg-motion],
+  .rays {
     animation: none !important;
+  }
+}
+
+
+/* ---- Tap feel for every button ---- */
+@layer base {
+  button {
+    transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, filter 0.2s ease;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+}
+
+/* ---- Hanuman Chalisa theme: warm saffron over deep maroon ---- */
+.theme-saffron {
+  --background: oklch(0.2 0.05 40);
+  --foreground: oklch(0.97 0.02 85);
+  --primary: oklch(0.83 0.15 75);
+  --primary-foreground: oklch(0.25 0.06 40);
+  --accent: oklch(0.76 0.17 50);
+  --accent-foreground: oklch(0.22 0.05 40);
+  --muted-foreground: oklch(0.82 0.05 75);
+  --border: oklch(0.9 0.1 75 / 22%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.83 0.15 75);
+}
+
+@utility aurora-saffron {
+  background:
+    radial-gradient(60% 50% at 20% 10%, oklch(0.72 0.17 60 / 35%) 0%, transparent 70%),
+    radial-gradient(50% 45% at 85% 25%, oklch(0.6 0.2 30 / 30%) 0%, transparent 70%),
+    radial-gradient(70% 60% at 50% 105%, oklch(0.7 0.15 80 / 30%) 0%, transparent 70%);
+  animation: aurora-drift 14s ease-in-out infinite alternate;
+}
+
+@utility rays {
+  background: repeating-conic-gradient(from 0deg, oklch(0.9 0.14 80 / 35%) 0deg 6deg, transparent 6deg 18deg);
+  mask-image: radial-gradient(circle, black 35%, transparent 70%);
+  animation: rays-spin 40s linear infinite;
+}
+
+@keyframes rays-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
