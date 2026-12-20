@@ -1,7 +1,9 @@
-import { toDateKey } from "@/lib/streak";
+import { CHECK_IN_END_MINUTES, CHECK_IN_START_MINUTES, toDateKey } from "@/lib/streak";
+import { cycleFor } from "@/lib/yearcycle";
 
 export const WATER_TARGET_ML = 3000;
 export const SLEEP_TARGET_HOURS = 7;
+export const PROTEIN_TARGET_G = 90; // change to your own daily goal
 
 export const MUSCLE_GROUPS = [
   "Chest", "Back", "Shoulders", "Biceps", "Triceps", "Legs", "Glutes", "Core", "Cardio", "Full body",
@@ -13,6 +15,7 @@ export interface DietLog {
   dinner?: string;
   snacks?: string;
   on_track?: boolean;
+  protein_g?: number;
 }
 
 export interface DailyLog {
@@ -25,6 +28,7 @@ export interface DailyLog {
   sleep_time: string | null; // "HH:MM" bedtime
   wake_time: string | null; // "HH:MM"
   login_at: string | null; // ISO timestamp, first open of the day
+  chalisa_count: number; // Hanuman Chalisa readings that day
 }
 
 export const emptyLog = (date: string): DailyLog => ({
@@ -37,6 +41,7 @@ export const emptyLog = (date: string): DailyLog => ({
   sleep_time: null,
   wake_time: null,
   login_at: null,
+  chalisa_count: 0,
 });
 
 export function nowHHMM(d = new Date()): string {
@@ -91,6 +96,20 @@ export function weekKeys(today: string): string[] {
 }
 
 export function weeksLeftInYear(now = new Date()): number {
-  const end = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
-  return Math.max(0, Math.ceil((end.getTime() - now.getTime()) / (7 * 86400000)));
+  return Math.max(0, Math.ceil((cycleFor(now).end.getTime() - now.getTime()) / (7 * 86400000)));
+}
+
+/** True when an "HH:MM" wake-up time lies inside the 03:00 – 05:30 check-in window. */
+export function inWakeWindow(hhmm: string): boolean {
+  const [h, m] = hhmm.split(":").map(Number);
+  const mins = h! * 60 + m!;
+  return mins >= CHECK_IN_START_MINUTES && mins < CHECK_IN_END_MINUTES;
+}
+
+export const proteinG = (l?: DailyLog) => l?.diet?.protein_g ?? 0;
+
+export function longDate(key: string): string {
+  return new Date(`${key}T12:00:00`).toLocaleDateString(undefined, {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
 }
