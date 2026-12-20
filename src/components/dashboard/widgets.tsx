@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { formatMinutes } from "@/lib/habits";
 import { WATER_TARGET_ML, weeksLeftInYear, type DailyLog } from "@/lib/daily";
 import {
@@ -8,6 +9,7 @@ import {
   type HabitStates, type TrackedHabit,
 } from "@/lib/insights";
 import { GOALS } from "@/components/Progress";
+import { cycleFor } from "@/lib/yearcycle";
 
 const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const DAY_SHORT = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
@@ -20,8 +22,9 @@ export function Panel({
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
+      whileHover={{ y: -3 }}
       transition={{ duration: 0.45 }}
-      className={`glass rounded-[1.6rem] p-5 ${className}`}
+      className={`glass rounded-[1.6rem] p-5 transition-shadow duration-300 hover:shadow-[0_22px_60px_oklch(0_0_0/40%)] ${className}`}
     >
       {(title || right) && (
         <div className="mb-3 flex items-center justify-between">
@@ -85,7 +88,7 @@ export function NumbersCard({
       <div className="grid grid-cols-4 gap-2.5">
         {tiles.map((t) => (
           <div key={t.l} className="tile-cream rounded-xl px-2.5 py-2">
-            <div className="font-display text-xl font-bold leading-none sm:text-2xl">{t.v}</div>
+            <div className="font-display text-xl font-bold leading-none sm:text-2xl">{typeof t.v === "number" ? <AnimatedNumber value={t.v} /> : t.v}</div>
             <div className="mt-1 truncate text-[0.58rem] uppercase tracking-wider opacity-60">{t.l}</div>
           </div>
         ))}
@@ -298,7 +301,7 @@ export function GoalsCard({
 
 /* ---------------- Life balance (weeks grid + wheel) ---------------- */
 export function LifeBalanceCard({ tracked, today }: { tracked: TrackedHabit[]; today: string }) {
-  const year = new Date().getFullYear();
+  const year = cycleFor().year;
   const left = weeksLeftInYear();
   const elapsed = 52 - Math.min(52, left);
   const scores = balanceScores(tracked, today);
