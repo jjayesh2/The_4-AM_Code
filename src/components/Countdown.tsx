@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import confetti from "canvas-confetti";
 
-const TARGET = new Date("2026-12-31T00:00:00").getTime();
+import { sfx } from "@/lib/sfx";
+import { cycleFor } from "@/lib/yearcycle";
 
 function diff() {
-  const ms = Math.max(0, TARGET - Date.now());
+  const ms = Math.max(0, cycleFor().end.getTime() - Date.now());
   return {
     days: Math.floor(ms / 86400000),
     hours: Math.floor((ms / 3600000) % 24),
@@ -40,16 +42,34 @@ function Unit({ value, label }: { value: number; label: string }) {
 
 export function Countdown() {
   const [time, setTime] = useState(() => diff());
+  const [cycle, setCycle] = useState(() => cycleFor());
 
   useEffect(() => {
-    const id = setInterval(() => setTime(diff()), 1000);
+    const id = setInterval(() => {
+      setTime(diff());
+      setCycle(cycleFor()); // rolls to the next year's timer automatically
+    }, 1000);
     return () => clearInterval(id);
   }, []);
+
+  // First open of a new yearly timer: small celebration, once.
+  useEffect(() => {
+    const k = `cycle-${cycle.year}`;
+    try {
+      if (localStorage.getItem("last-cycle") === null) return void localStorage.setItem("last-cycle", String(cycle.year));
+      if (localStorage.getItem("last-cycle") !== String(cycle.year)) {
+        localStorage.setItem("last-cycle", String(cycle.year));
+        sfx.fanfare();
+        confetti({ particleCount: 220, spread: 120, origin: { y: 0.4 } });
+        void k;
+      }
+    } catch { /* ignore */ }
+  }, [cycle.year]);
 
   return (
     <section className="flex flex-col items-center">
       <h2 className="mb-4 text-center text-sm uppercase tracking-[0.3em] text-muted-foreground">
-        Time Left Until 31 December 2026
+        Time Left Until {cycle.label}
       </h2>
       <div className="flex items-start gap-2 sm:gap-4">
         <Unit value={time.days} label="Days" />
@@ -59,6 +79,18 @@ export function Countdown() {
         <Unit value={time.minutes} label="Minutes" />
         <span className="pt-4 font-display text-2xl text-primary sm:pt-5 sm:text-3xl">:</span>
         <Unit value={time.seconds} label="Seconds" />
+      </div>
+      <div className="mt-5 w-full max-w-md">
+        <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+          <motion.div
+            animate={{ width: `${Math.round((cycle.day / cycle.total) * 100)}%` }}
+            transition={{ duration: 1 }}
+            className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
+          />
+        </div>
+        <p className="mt-1 text-center text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">
+          {cycle.year} · day {cycle.day} of {cycle.total}
+        </p>
       </div>
     </section>
   );

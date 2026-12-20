@@ -44,6 +44,7 @@ export function useDailyLogs(userId: string | undefined) {
             ...r,
             gym_muscles: r.gym_muscles ?? [],
             diet: (r.diet as DailyLog["diet"]) ?? {},
+            chalisa_count: r.chalisa_count ?? 0,
           };
         }
         setLogs(map);
