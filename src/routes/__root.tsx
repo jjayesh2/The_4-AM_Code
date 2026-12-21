@@ -72,6 +72,8 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 
+import { SnowFall } from "@/components/SnowFall";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -126,6 +128,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <SnowFall />
     </QueryClientProvider>
   );
 }
