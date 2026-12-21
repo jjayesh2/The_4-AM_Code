@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { Reveal } from "@/components/Reveal";
 import type { LogPatch } from "@/hooks/use-daily-logs";
 import { CHAUPAI, CLOSING_DOHA, OPENING_DOHA, chalisaStats, devNumber } from "@/lib/chalisa";
 import { toDateKey } from "@/lib/streak";
@@ -67,7 +68,7 @@ export function ChalisaView({
       )}
 
       {/* ---------- Hero ---------- */}
-      <section className="glass relative overflow-hidden rounded-[2rem] px-5 py-10 text-center sm:px-10">
+      <Reveal className="glass relative overflow-hidden rounded-[2rem] px-5 py-10 text-center sm:px-10">
         <div className="relative mx-auto h-48 w-48 sm:h-60 sm:w-60">
           <div className="absolute inset-[-28%] rays rounded-full opacity-70" aria-hidden />
           <motion.div
@@ -133,7 +134,7 @@ export function ChalisaView({
           ))}
         </div>
         <p className="mt-1 text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">last 14 days</p>
-      </section>
+      </Reveal>
 
       {/* ---------- Reader ---------- */}
       <section ref={reader} className="glass relative rounded-[2rem] px-4 py-8 sm:px-10">
@@ -175,7 +176,7 @@ function Verse({ text, num }: { text: string; num?: number }) {
   const [a, b] = text.split("\n");
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }}
+      initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, margin: "-40px" }}
       transition={{ duration: 0.5 }}
       className="group my-5 rounded-2xl px-3 py-2 transition-colors hover:bg-white/[0.05]"
     >
