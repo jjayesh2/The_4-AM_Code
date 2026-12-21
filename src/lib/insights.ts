@@ -12,6 +12,8 @@ export interface TrackedHabit {
   label: string;
   group: "Discipline" | "Health" | "Mind";
   done: (date: string) => boolean;
+  /** Optional: day is a declared rest day (shown as "R" instead of an empty dot). */
+  rest?: (date: string) => boolean;
 }
 
 /** Every habit shown in the dashboard, with a per-day "done" test. Old streak data is read as-is. */
@@ -29,7 +31,7 @@ export function buildTracked(
   return [
     { id: "wake", label: "4 AM wake-up", group: "Discipline", done: (d) => wake.has(d) },
     { id: "water", label: "Water", group: "Health", done: (d) => waterDone(logs[d]) },
-    { id: "gym", label: "Gym", group: "Health", done: (d) => gymStreak(d) || gymLogged(logs[d]) },
+    { id: "gym", label: "Gym", group: "Health", done: (d) => gymStreak(d) || gymLogged(logs[d]), rest: (d) => !!logs[d]?.gym_rest },
     { id: "diet", label: "Diet on plan", group: "Health", done: (d) => dietDone(logs[d]) },
     { id: "sleep", label: "Sleep", group: "Health", done: (d) => sleepDone(logs[d]) },
     { id: "development", label: "Java AI Dev", group: "Mind", done: fromState("development") },
