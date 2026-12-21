@@ -55,7 +55,12 @@ function dayBefore(key: string): string {
  * Evaluation happens on load: any past day after the first check-in with no
  * row counts as missed, which automatically resets the current streak.
  */
-export function computeHabitState(rows: CheckinRow[], today: string): HabitState {
+export function computeHabitState(
+  rows: CheckinRow[],
+  today: string,
+  /** Declared rest days: they don't break the streak, but they don't add to it either. */
+  restDates: ReadonlySet<string> = new Set(),
+): HabitState {
   const checkedRows = rows.filter((r) => r.status === "checked");
   const checked = new Set(checkedRows.map((r) => r.date));
   const dates = [...checked].sort();
@@ -77,23 +82,31 @@ export function computeHabitState(rows: CheckinRow[], today: string): HabitState
 
   // Current streak: consecutive checked days ending today (or yesterday if
   // today hasn't been checked yet).
+  const holds = (d: string) => checked.has(d) || restDates.has(d);
   let currentStreak = 0;
   let anchor: string | null = null;
-  if (checked.has(today)) anchor = today;
-  else if (checked.has(dayBefore(today))) anchor = dayBefore(today);
-  while (anchor !== null && checked.has(anchor)) {
-    currentStreak++;
+  if (holds(today)) anchor = today;
+  else if (holds(dayBefore(today))) anchor = dayBefore(today);
+  while (anchor !== null && holds(anchor)) {
+    if (checked.has(anchor)) currentStreak++;
     anchor = dayBefore(anchor);
   }
 
-  // Longest run of consecutive checked days.
+  // Longest run of consecutive checked days (rest days bridge a gap without counting).
   let longestStreak = 0;
-  let run = 0;
-  let prev: string | null = null;
-  for (const d of dates) {
-    run = prev !== null && dayBefore(d) === prev ? run + 1 : 1;
-    if (run > longestStreak) longestStreak = run;
-    prev = d;
+  if (first) {
+    let run = 0;
+    const cursor = new Date(`${first}T12:00:00`);
+    while (toDateKey(cursor) <= today) {
+      const key = toDateKey(cursor);
+      if (checked.has(key)) {
+        run++;
+        if (run > longestStreak) longestStreak = run;
+      } else if (!restDates.has(key)) {
+        run = 0;
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
   }
 
   // History for the heatmap: checked days plus derived misses between the
@@ -103,7 +116,8 @@ export function computeHabitState(rows: CheckinRow[], today: string): HabitState
     const cursor = new Date(`${first}T12:00:00`);
     while (toDateKey(cursor) < today) {
       const key = toDateKey(cursor);
-      history.push({ date: key, status: checked.has(key) ? "checked" : "missed" });
+      if (checked.has(key)) history.push({ date: key, status: "checked" });
+      else if (!restDates.has(key)) history.push({ date: key, status: "missed" });
       cursor.setDate(cursor.getDate() + 1);
     }
   }
