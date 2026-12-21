@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import type { Session } from "@supabase/supabase-js";
@@ -19,6 +19,7 @@ import { SleepHistory } from "@/components/dashboard/SleepHistory";
 import { WeekExplorer } from "@/components/dashboard/WeekExplorer";
 import { ChalisaView } from "@/components/chalisa/ChalisaView";
 import { BirthdayCelebration, BirthdayChip } from "@/components/Birthday";
+import { Reveal } from "@/components/Reveal";
 import {
   AllHabitsCard, EnergyCard, GoalsCard, HabitsLineCard, LifeBalanceCard,
   NumbersCard, VisionCard, WeekTasksCard,
@@ -102,8 +103,13 @@ function Home() {
     return () => clearInterval(id);
   }, []);
 
-  const habits = useHabits(session?.user.id);
   const daily = useDailyLogs(session?.user.id);
+  // Declared gym rest days keep the Gym streak alive.
+  const gymRest = useMemo(
+    () => Object.values(daily.logs).filter((l) => l.gym_rest).map((l) => l.date).sort(),
+    [daily.logs],
+  );
+  const habits = useHabits(session?.user.id, gymRest);
   const [view, setView] = useState<"home" | "chalisa">(() =>
     typeof window !== "undefined" && window.location.hash === "#chalisa" ? "chalisa" : "home",
   );
@@ -295,7 +301,7 @@ function Home() {
                 </div>
 
                 {/* Row 2 — the 4 AM check-in */}
-                <section className="glass rounded-[1.6rem] px-5 py-8 text-center sm:px-10">
+                <Reveal className="glass rounded-[1.6rem] px-5 py-8 text-center sm:px-10">
                   <motion.div
                     key={pulse}
                     ref={streakRef}
@@ -317,11 +323,11 @@ function Home() {
                     <CheckInButton open={windowOpen} alreadyCheckedIn={checkedToday} saving={saving} onCheckIn={handleCheckIn} />
                   </div>
                   <p className="mx-auto mt-8 max-w-2xl font-display text-xl italic text-muted-foreground sm:text-2xl">{message}</p>
-                </section>
+                </Reveal>
 
                 {/* Row 3 — bento widgets */}
                 <div className="grid gap-5 lg:grid-cols-12">
-                  <WeekTasksCard tracked={tracked} today={today} />
+                  <WeekTasksCard tracked={tracked} today={today} earliest={earliest} />
                   <HabitsLineCard tracked={tracked} today={today} />
                   <LifeBalanceCard tracked={tracked} today={today} />
                   <AllHabitsCard tracked={tracked} today={today} />
@@ -335,6 +341,7 @@ function Home() {
                   available={daily.available}
                   gymChecked={habits.states.gym.checkedToday}
                   onWakeSaved={handleWakeSaved}
+                  restDates={gymRest}
                   onGymSession={() => {
                     if (!habits.states.gym.checkedToday) {
                       confetti({ particleCount: 100, spread: 85, origin: { y: 0.7 }, colors: ["#EEF3E2", "#E8C98B", "#FFFFFF", "#8FB8FF"] });
@@ -348,21 +355,22 @@ function Home() {
                   <WeekExplorer tracked={tracked} logs={daily.logs} today={today} earliest={earliest} />
                 </div>
 
-                <div id="map" className="scroll-mt-6"><ContributionGrid history={row?.history ?? []} today={today} /></div>
+                <div id="map" className="scroll-mt-6"><Reveal><ContributionGrid history={row?.history ?? []} today={today} /></Reveal></div>
 
                 {/* Your Streaks — habit trackers, data untouched (Chalisa is deliberately not here) */}
                 <section id="streaks" className="scroll-mt-6">
-                  <h2 className="mb-6 text-center font-display text-xl font-bold uppercase tracking-[0.3em] text-gold">Your Streaks</h2>
+                  <Reveal><h2 className="mb-6 text-center font-display text-xl font-bold uppercase tracking-[0.3em] text-gold">Your Streaks</h2></Reveal>
                   <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {HABITS.map((h) => (
-                      <HabitCard
-                        key={h.id}
-                        habit={h}
-                        state={habits.states[h.id]}
-                        loading={habits.loading}
-                        latestNote={habits.latestNote(h.id)}
-                        onCheckIn={(opts) => habits.checkIn(h.id, opts)}
-                      />
+                    {HABITS.map((h, i) => (
+                      <Reveal key={h.id} delay={(i % 3) * 0.08}>
+                        <HabitCard
+                          habit={h}
+                          state={habits.states[h.id]}
+                          loading={habits.loading}
+                          latestNote={habits.latestNote(h.id)}
+                          onCheckIn={(opts) => habits.checkIn(h.id, opts)}
+                        />
+                      </Reveal>
                     ))}
                   </div>
                 </section>
