@@ -57,8 +57,10 @@ export type Database = {
           gym_exercises: string | null
           gym_minutes: number | null
           gym_muscles: string[]
+          gym_rest: boolean
           id: string
           login_at: string | null
+          sleep_slots: NonNullable<Json>
           sleep_time: string | null
           updated_at: string
           user_id: string
@@ -74,8 +76,10 @@ export type Database = {
           gym_exercises?: string | null
           gym_minutes?: number | null
           gym_muscles?: string[]
+          gym_rest?: boolean
           id?: string
           login_at?: string | null
+          sleep_slots?: NonNullable<Json>
           sleep_time?: string | null
           updated_at?: string
           user_id: string
@@ -90,8 +94,10 @@ export type Database = {
           gym_exercises?: string | null
           gym_minutes?: number | null
           gym_muscles?: string[]
+          gym_rest?: boolean
           id?: string
           login_at?: string | null
+          sleep_slots?: NonNullable<Json>
           sleep_time?: string | null
           updated_at?: string
           user_id?: string
