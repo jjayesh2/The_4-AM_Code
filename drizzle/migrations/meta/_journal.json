@@ -2,40 +2,11 @@
   "version": "7",
   "dialect": "postgresql",
   "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1796701386293,
-      "tag": "0000_extend_habit_checkins",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1796701453315,
-      "tag": "0001_sync_gym_rest_day",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797654298102,
-      "tag": "0002_create_daily_logs",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1797760000000,
-      "tag": "0003_add_chalisa_count",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1797760000001,
-      "tag": "0004_apply_chalisa_count",
-      "breakpoints": true
-    }
+    { "idx": 0, "version": "7", "when": 1796701386293, "tag": "0000_extend_habit_checkins", "breakpoints": true },
+    { "idx": 1, "version": "7", "when": 1796701453315, "tag": "0001_sync_gym_rest_day", "breakpoints": true },
+    { "idx": 2, "version": "7", "when": 1797654298102, "tag": "0002_create_daily_logs", "breakpoints": true },
+    { "idx": 3, "version": "7", "when": 1797760000000, "tag": "0003_add_chalisa_count", "breakpoints": true },
+    { "idx": 4, "version": "7", "when": 1797760000001, "tag": "0004_apply_chalisa_count", "breakpoints": true },
+    { "idx": 5, "version": "7", "when": 1797850000000, "tag": "0005_sleep_slots_gym_rest", "breakpoints": true }
   ]
 }

@@ -9,8 +9,23 @@ export const MUSCLE_GROUPS = [
   "Chest", "Back", "Shoulders", "Biceps", "Triceps", "Legs", "Glutes", "Core", "Cardio", "Full body",
 ] as const;
 
+/** Meals in the order they are eaten. "snacks" (evening snacks) keeps its old key so saved data still shows. */
+export const MEAL_FIELDS = [
+  { key: "breakfast", label: "Breakfast" },
+  { key: "morning", label: "Morning food" },
+  { key: "lunch", label: "Lunch" },
+  { key: "snacks", label: "Evening snacks (if any)" },
+  { key: "dinner", label: "Dinner" },
+] as const;
+
+export interface SleepSlot {
+  start: string; // "HH:MM"
+  end: string; // "HH:MM" (may be earlier than start = past midnight)
+}
+
 export interface DietLog {
   breakfast?: string;
+  morning?: string;
   lunch?: string;
   dinner?: string;
   snacks?: string;
@@ -25,7 +40,9 @@ export interface DailyLog {
   gym_exercises: string | null;
   gym_minutes: number | null;
   diet: DietLog;
-  sleep_time: string | null; // "HH:MM" bedtime
+  sleep_slots: SleepSlot[]; // every sleep of the day (night + naps)
+  gym_rest: boolean; // declared rest day — keeps the Gym streak alive
+  sleep_time: string | null; // "HH:MM" bedtime (older single-sleep entries)
   wake_time: string | null; // "HH:MM"
   login_at: string | null; // ISO timestamp, first open of the day
   chalisa_count: number; // Hanuman Chalisa readings that day
@@ -38,6 +55,8 @@ export const emptyLog = (date: string): DailyLog => ({
   gym_exercises: null,
   gym_minutes: null,
   diet: {},
+  sleep_slots: [],
+  gym_rest: false,
   sleep_time: null,
   wake_time: null,
   login_at: null,
@@ -61,14 +80,36 @@ export function formatLogin(iso: string | null): string {
   return formatClock(nowHHMM(d));
 }
 
-/** Hours slept, bedtime -> wake (wraps past midnight). null when either is missing. */
+const toMin = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h! * 60 + m!;
+};
+
+/** Minutes in one slot; an end earlier than the start means it runs past midnight. */
+export function slotMinutes(s: SleepSlot): number {
+  let m = toMin(s.end) - toMin(s.start);
+  if (m <= 0) m += 24 * 60;
+  return m;
+}
+
+/** All sleeps of a day. Older entries (one bedtime + wake time) show up as a single slot. */
+export function sleepSlots(log: DailyLog | undefined): SleepSlot[] {
+  if (log?.sleep_slots?.length) return log.sleep_slots;
+  if (log?.sleep_time && log.wake_time) return [{ start: log.sleep_time, end: log.wake_time }];
+  return [];
+}
+
+/** Total hours slept across all slots. null when nothing is logged. */
 export function sleepHours(log: DailyLog | undefined): number | null {
-  if (!log?.sleep_time || !log.wake_time) return null;
-  const [sh, sm] = log.sleep_time.split(":").map(Number);
-  const [wh, wm] = log.wake_time.split(":").map(Number);
-  let mins = wh! * 60 + wm! - (sh! * 60 + sm!);
-  if (mins <= 0) mins += 24 * 60;
-  return mins / 60;
+  const slots = sleepSlots(log);
+  if (!slots.length) return null;
+  return slots.reduce((n, s) => n + slotMinutes(s), 0) / 60;
+}
+
+export function shiftDate(key: string, days: number): string {
+  const d = new Date(`${key}T12:00:00`);
+  d.setDate(d.getDate() + days);
+  return toDateKey(d);
 }
 
 export function formatHours(h: number | null): string {

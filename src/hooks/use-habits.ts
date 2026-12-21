@@ -20,7 +20,7 @@ export interface CheckInOptions {
   note?: string;
 }
 
-export function useHabits(userId: string | undefined) {
+export function useHabits(userId: string | undefined, gymRestDates: string[] = []) {
   const [rows, setRows] = useState<CheckinRow[] | null>(null);
   const today = todayKey();
 
@@ -43,15 +43,17 @@ export function useHabits(userId: string | undefined) {
     };
   }, [userId]);
 
+  const restKey = gymRestDates.join(",");
   const states = useMemo(() => {
+    const gymRest = new Set(restKey ? restKey.split(",") : []);
     const byCategory: Record<string, CheckinRow[]> = {};
     for (const r of rows ?? []) {
       (byCategory[r.category] ??= []).push(r);
     }
     return Object.fromEntries(
-      HABITS.map((h) => [h.id, computeHabitState(byCategory[h.id] ?? [], today)]),
+      HABITS.map((h) => [h.id, computeHabitState(byCategory[h.id] ?? [], today, h.id === "gym" ? gymRest : undefined)]),
     ) as Record<HabitCategory, HabitState>;
-  }, [rows, today]);
+  }, [rows, today, restKey]);
 
   /** Latest note (e.g. affirmation text) saved for a category. */
   const latestNote = useCallback(

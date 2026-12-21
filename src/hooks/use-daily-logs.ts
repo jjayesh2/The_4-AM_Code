@@ -45,6 +45,8 @@ export function useDailyLogs(userId: string | undefined) {
             gym_muscles: r.gym_muscles ?? [],
             diet: (r.diet as DailyLog["diet"]) ?? {},
             chalisa_count: r.chalisa_count ?? 0,
+            sleep_slots: Array.isArray(r.sleep_slots) ? r.sleep_slots : [],
+            gym_rest: r.gym_rest ?? false,
           };
         }
         setLogs(map);
@@ -54,17 +56,17 @@ export function useDailyLogs(userId: string | undefined) {
     };
   }, [userId]);
 
-  /** Merge a patch into today's row. Upsert only sends the patched columns, so nothing else is overwritten. */
+  /** Merge a patch into a day's row (today by default). Upsert only sends the patched columns, so nothing else is overwritten. */
   const save = useCallback(
-    async (patch: LogPatch) => {
+    async (patch: LogPatch, date: string = today) => {
       if (!userId) return;
       setLogs((prev) => ({
         ...(prev ?? {}),
-        [today]: { ...(prev?.[today] ?? emptyLog(today)), ...patch },
+        [date]: { ...(prev?.[date] ?? emptyLog(date)), ...patch },
       }));
       const { error } = await db
         .from("daily_logs")
-        .upsert({ user_id: userId, date: today, ...patch }, { onConflict: "user_id,date" });
+        .upsert({ user_id: userId, date, ...patch }, { onConflict: "user_id,date" });
       if (error) {
         console.error(error);
         setAvailable(false);

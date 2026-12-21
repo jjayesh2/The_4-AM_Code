@@ -1,9 +1,13 @@
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+import { useReveal } from "@/components/Reveal";
 
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { formatMinutes } from "@/lib/habits";
-import { WATER_TARGET_ML, weeksLeftInYear, type DailyLog } from "@/lib/daily";
+import { WATER_TARGET_ML, shiftDate, weeksLeftInYear, type DailyLog } from "@/lib/daily";
+import { sfx } from "@/lib/sfx";
 import {
   balanceScores, energyFor, lastNDays, pct, weekKeys,
   type HabitStates, type TrackedHabit,
@@ -17,13 +21,13 @@ const DAY_SHORT = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 export function Panel({
   title, children, className = "", right,
 }: { title?: string; children: React.ReactNode; className?: string; right?: React.ReactNode }) {
+  const { ref, controls } = useReveal();
   return (
     <motion.section
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
+      ref={ref as React.RefObject<HTMLElement>}
+      initial={{ opacity: 0, y: 44 }}
+      animate={controls}
       whileHover={{ y: -3 }}
-      transition={{ duration: 0.45 }}
       className={`glass rounded-[1.6rem] p-5 transition-shadow duration-300 hover:shadow-[0_22px_60px_oklch(0_0_0/40%)] ${className}`}
     >
       {(title || right) && (
@@ -97,43 +101,70 @@ export function NumbersCard({
   );
 }
 
-/* ---------------- Check-ins this week (stacked bars) ---------------- */
-export function WeekTasksCard({ tracked, today }: { tracked: TrackedHabit[]; today: string }) {
-  const days = weekKeys(today);
+/* ---------------- Check-ins this week (stacked bars, any saved week) ---------------- */
+const weekLabel = (a: string, b: string) => {
+  const f = (k: string) => new Date(`${k}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  return `${f(a)} – ${f(b)}`;
+};
+
+export function WeekTasksCard({
+  tracked, today, earliest,
+}: { tracked: TrackedHabit[]; today: string; earliest: string }) {
+  const [offset, setOffset] = useState(0);
+  const [dir, setDir] = useState(1);
+  const days = weekKeys(shiftDate(today, -7 * offset));
+  const canBack = days[0]! > weekKeys(earliest)[0]!;
   const elapsed = days.filter((d) => d <= today);
   const per = days.map((d) => (d > today ? null : tracked.filter((t) => t.done(d)).length));
   const done = per.reduce<number>((n, v) => n + (v ?? 0), 0);
   const total = tracked.length * elapsed.length;
   const p = pct(done, total);
+  const go = (n: number) => {
+    sfx.open();
+    setDir(n);
+    setOffset((o) => Math.max(0, o - n));
+  };
   return (
-    <Panel title="Check-ins this week" className="lg:col-span-3">
-      <div className="flex items-center justify-between">
-        <p className="font-display text-lg">
-          <span className="text-2xl font-bold">{done}</span> of {total} done
-        </p>
-        <Ring value={p} />
-      </div>
-      <div className="mt-4 grid grid-cols-7 gap-1.5">
-        {days.map((d, i) => {
-          const n = per[i] ?? null;
-          return (
-            <div key={d} className="flex flex-col items-center gap-1">
-              <span className="text-[0.55rem] text-muted-foreground">{n === null ? "" : `${pct(n, tracked.length)}%`}</span>
-              <div className="flex w-full flex-col-reverse gap-[2px]">
-                {tracked.map((_, s) => (
-                  <span
-                    key={s}
-                    className={`h-[5px] rounded-full ${n !== null && s < n ? "bg-primary" : "bg-white/10"} ${d === today ? "ring-0" : ""}`}
-                  />
-                ))}
-              </div>
-              <span className={`text-[0.55rem] tracking-wider ${d === today ? "font-bold text-accent" : "text-muted-foreground"}`}>
-                {DAY_SHORT[i]}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+    <Panel
+      title={offset === 0 ? "Check-ins this week" : "Check-ins · past week"}
+      className="lg:col-span-3"
+      right={
+        <span className="flex items-center gap-1">
+          <button aria-label="Older week" disabled={!canBack} onClick={() => go(-1)} className="grid h-6 w-6 place-items-center rounded-full hover:bg-white/10 disabled:opacity-30"><ChevronLeft className="h-3.5 w-3.5" /></button>
+          <button aria-label="Newer week" disabled={offset === 0} onClick={() => go(1)} className="grid h-6 w-6 place-items-center rounded-full hover:bg-white/10 disabled:opacity-30"><ChevronRight className="h-3.5 w-3.5" /></button>
+        </span>
+      }
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={offset} initial={{ opacity: 0, x: dir * 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * -30 }} transition={{ duration: 0.2 }}>
+          <p className="-mt-1 mb-2 text-[0.6rem] uppercase tracking-[0.18em] text-muted-foreground">{weekLabel(days[0]!, days[6]!)}</p>
+          <div className="flex items-center justify-between">
+            <p className="font-display text-lg">
+              <span className="text-2xl font-bold">{done}</span> of {total} done
+            </p>
+            <Ring value={p} />
+          </div>
+          <div className="mt-4 grid grid-cols-7 gap-1.5">
+            {days.map((d, i) => {
+              const n = per[i] ?? null;
+              return (
+                <div key={d} className="flex flex-col items-center gap-1">
+                  <span className="text-[0.55rem] text-muted-foreground">{n === null ? "" : `${pct(n, tracked.length)}%`}</span>
+                  <div className="flex w-full flex-col-reverse gap-[2px]">
+                    {tracked.map((_, s) => (
+                      <span key={s} className={`h-[5px] rounded-full ${n !== null && s < n ? "bg-primary" : "bg-white/10"}`} />
+                    ))}
+                  </div>
+                  <span className={`text-[0.55rem] tracking-wider ${d === today ? "font-bold text-accent" : "text-muted-foreground"}`}>
+                    {DAY_SHORT[i]}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+      </AnimatePresence>
+      <p className="mt-3 text-[0.58rem] text-muted-foreground">Every week stays saved — use ‹ › to open an older one.</p>
     </Panel>
   );
 }

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Moon } from "lucide-react";
 
 import { Panel } from "@/components/dashboard/widgets";
-import { SLEEP_TARGET_HOURS, formatClock, formatHours, longDate, sleepHours, type DailyLog } from "@/lib/daily";
+import { SLEEP_TARGET_HOURS, formatClock, formatHours, longDate, sleepHours, sleepSlots, slotMinutes, type DailyLog } from "@/lib/daily";
 import { sfx } from "@/lib/sfx";
 import { toDateKey } from "@/lib/streak";
 
@@ -20,22 +20,25 @@ function tint(h: number | null) {
   return "bg-rose-400/40 text-foreground";
 }
 
-/** 24h bar with the sleep span drawn in (wraps past midnight). */
+/** 24h bar with every sleep drawn in (a slot that passes midnight is drawn in two pieces). */
 function Timeline({ log }: { log: DailyLog }) {
-  if (!log.sleep_time || !log.wake_time) return null;
-  const a = toMin(log.sleep_time), b = toMin(log.wake_time);
-  const spans = a < b ? [[a, b]] : [[a, 1440], [0, b]];
+  const slots = sleepSlots(log);
+  if (!slots.length) return null;
+  const spans = slots.flatMap((x) => {
+    const a = toMin(x.start), b = toMin(x.end);
+    return a < b ? [[a, b]] : [[a, 1440], [0, b]];
+  });
   return (
     <div className="mt-5">
       <div className="relative h-4 overflow-hidden rounded-full bg-white/10">
-        {spans.map(([s, e], i) => (
+        {spans.map(([st, en], i) => (
           <motion.span
             key={i}
             initial={{ width: 0 }}
-            animate={{ width: `${((e! - s!) / 1440) * 100}%` }}
-            transition={{ duration: 1, delay: 0.15 + i * 0.5, ease: "easeOut" }}
+            animate={{ width: `${((en! - st!) / 1440) * 100}%` }}
+            transition={{ duration: 0.9, delay: 0.15 + i * 0.25, ease: "easeOut" }}
             className="absolute top-0 h-full rounded-full bg-gradient-to-r from-indigo-300 to-sky-200"
-            style={{ left: `${(s! / 1440) * 100}%` }}
+            style={{ left: `${(st! / 1440) * 100}%` }}
           />
         ))}
       </div>
@@ -48,6 +51,7 @@ function Timeline({ log }: { log: DailyLog }) {
 
 function Detail({ date, log }: { date: string; log: DailyLog | undefined }) {
   const hrs = sleepHours(log);
+  const slots = sleepSlots(log);
   return (
     <motion.div
       key={date}
@@ -60,11 +64,7 @@ function Detail({ date, log }: { date: string; log: DailyLog | undefined }) {
     >
       <p className="label-caps">{longDate(date)}</p>
       {hrs === null || !log ? (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {log?.sleep_time || log?.wake_time
-            ? "Only part of the sleep was logged for this day (need both bedtime and wake-up)."
-            : "No sleep was logged for this day."}
-        </p>
+        <p className="mt-3 text-sm text-muted-foreground">No sleep was logged for this day.</p>
       ) : (
         <>
           <div className="mt-2 flex items-end gap-3">
@@ -77,17 +77,21 @@ function Detail({ date, log }: { date: string; log: DailyLog | undefined }) {
             </motion.span>
             <span className="pb-2 text-xs text-muted-foreground">
               {hrs >= SLEEP_TARGET_HOURS ? "goal reached ✓" : `goal ${SLEEP_TARGET_HOURS}h`}
+              {slots.length > 1 ? ` · ${slots.length} sleeps` : ""}
             </span>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 text-center">
-            {[["Slept at", formatClock(log.sleep_time)], ["Woke at", formatClock(log.wake_time)]].map(([l, v], i) => (
-              <motion.div key={l} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.1 }}
-                className="rounded-xl bg-white/5 py-3">
-                <div className="font-display text-xl font-bold">{v}</div>
-                <div className="text-[0.55rem] uppercase tracking-wider text-muted-foreground">{l}</div>
-              </motion.div>
+          <ul className="mt-4 space-y-2">
+            {slots.map((x, i) => (
+              <motion.li key={i} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.1 }}
+                className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-2.5">
+                <span className="font-display text-base font-bold">{formatClock(x.start)} → {formatClock(x.end)}</span>
+                <span className="text-xs text-muted-foreground">{formatHours(slotMinutes(x) / 60)}</span>
+              </motion.li>
             ))}
-          </div>
+          </ul>
+          {log.wake_time && (
+            <p className="mt-3 text-xs text-muted-foreground">4 AM wake-up logged at {formatClock(log.wake_time)}</p>
+          )}
           <Timeline log={log} />
         </>
       )}
