@@ -29,6 +29,13 @@
       "when": 1797760000000,
       "tag": "0003_add_chalisa_count",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797850000000,
+      "tag": "0004_sleep_slots_gym_rest",
+      "breakpoints": true
     }
   ]
 }
