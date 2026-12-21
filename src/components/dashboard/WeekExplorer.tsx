@@ -89,11 +89,15 @@ export function WeekExplorer({
                   <td className="py-1.5 pr-2 text-left text-xs">{t.label}</td>
                   {days.map((d, c) => (
                     <td key={d} className="py-1.5 text-center">
-                      <motion.i
-                        initial={{ scale: 0 }} animate={{ scale: 1 }}
-                        transition={{ delay: (r * 7 + c) * 0.01, type: "spring", stiffness: 400, damping: 18 }}
-                        className={`inline-block h-3 w-3 rounded-full ${d > today ? "bg-white/5" : t.done(d) ? "bg-primary shadow-[0_0_8px_var(--primary)]" : "bg-white/15"}`}
-                      />
+                      {t.rest?.(d) && !t.done(d) ? (
+                        <span title="Rest day" className="text-[0.6rem] font-bold text-accent">R</span>
+                      ) : (
+                        <motion.i
+                          initial={{ scale: 0 }} animate={{ scale: 1 }}
+                          transition={{ delay: (r * 7 + c) * 0.01, type: "spring", stiffness: 400, damping: 18 }}
+                          className={`inline-block h-3 w-3 rounded-full ${d > today ? "bg-white/5" : t.done(d) ? "bg-primary shadow-[0_0_8px_var(--primary)]" : "bg-white/15"}`}
+                        />
+                      )}
                     </td>
                   ))}
                 </tr>
