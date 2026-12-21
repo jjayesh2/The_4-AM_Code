@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
-import { CalendarDays, CalendarRange, Flame, LayoutDashboard, ListChecks, LogOut, Moon, Volume2, VolumeX } from "lucide-react";
+import { CalendarDays, CalendarRange, Flame, LayoutDashboard, ListChecks, LogOut, Moon, Snowflake, Volume2, VolumeX } from "lucide-react";
 
 import { isMuted, setMuted, sfx, subscribeMuted } from "@/lib/sfx";
+import { setSnow, snowOn, subscribeSnow } from "@/lib/snow";
 
 type Item = { id: string; label: string; icon?: typeof Flame; glyph?: string };
 const items: Item[] = [
@@ -18,6 +19,7 @@ export function SideNav({
   view, onNavigate, onSignOut,
 }: { view: "home" | "chalisa"; onNavigate: (id: string) => void; onSignOut: () => void }) {
   const muted = useSyncExternalStore(subscribeMuted, isMuted, () => false);
+  const snow = useSyncExternalStore(subscribeSnow, snowOn, () => false);
   const base = "grid h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-white/10 lg:h-10 lg:w-10";
   return (
     <nav
@@ -38,6 +40,10 @@ export function SideNav({
         onClick={() => { const next = !muted; setMuted(next); if (!next) sfx.success(); }}
         className={`${base} text-muted-foreground hover:text-foreground`}>
         {muted ? <VolumeX className="h-[1.15rem] w-[1.15rem]" /> : <Volume2 className="h-[1.15rem] w-[1.15rem]" />}
+      </button>
+      <button title={snow ? "Snow on" : "Snow off"} aria-label="Toggle snow" onClick={() => setSnow(!snow)}
+        className={`${base} ${snow ? "text-sky-200" : "text-muted-foreground"} hover:text-foreground`}>
+        <Snowflake className="h-[1.15rem] w-[1.15rem]" />
       </button>
       <button onClick={onSignOut} title="Sign out" aria-label="Sign out" className={`${base} text-muted-foreground hover:text-destructive`}>
         <LogOut className="h-[1.15rem] w-[1.15rem]" />
