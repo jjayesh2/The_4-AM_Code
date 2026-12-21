@@ -48,6 +48,58 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_logs: {
+        Row: {
+          chalisa_count: number
+          created_at: string
+          date: string
+          diet: NonNullable<Json>
+          gym_exercises: string | null
+          gym_minutes: number | null
+          gym_muscles: string[]
+          id: string
+          login_at: string | null
+          sleep_time: string | null
+          updated_at: string
+          user_id: string
+          wake_time: string | null
+          water_ml: number
+        }
+        ComputedFields: never
+        Insert: {
+          chalisa_count?: number
+          created_at?: string
+          date: string
+          diet?: NonNullable<Json>
+          gym_exercises?: string | null
+          gym_minutes?: number | null
+          gym_muscles?: string[]
+          id?: string
+          login_at?: string | null
+          sleep_time?: string | null
+          updated_at?: string
+          user_id: string
+          wake_time?: string | null
+          water_ml?: number
+        }
+        Update: {
+          chalisa_count?: number
+          created_at?: string
+          date?: string
+          diet?: NonNullable<Json>
+          gym_exercises?: string | null
+          gym_minutes?: number | null
+          gym_muscles?: string[]
+          id?: string
+          login_at?: string | null
+          sleep_time?: string | null
+          updated_at?: string
+          user_id?: string
+          wake_time?: string | null
+          water_ml?: number
+        }
+        Relationships: []
+      }
       streak_data: {
         Row: {
           current_streak: number
