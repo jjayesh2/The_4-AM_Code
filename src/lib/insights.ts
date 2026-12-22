@@ -10,7 +10,7 @@ export type HabitStates = Record<HabitCategory, HabitState>;
 export interface TrackedHabit {
   id: string;
   label: string;
-  group: "Discipline" | "Health" | "Mind";
+  group: "Discipline" | "Health" | "Mind" | "Devotion";
   done: (date: string) => boolean;
   /** Optional: day is a declared rest day (shown as "R" instead of an empty dot). */
   rest?: (date: string) => boolean;
@@ -38,15 +38,21 @@ export function buildTracked(
     { id: "dsa", label: "DSA", group: "Mind", done: fromState("dsa") },
     { id: "meditation", label: "Meditation", group: "Mind", done: fromState("meditation") },
     { id: "affirmation", label: "Affirmation", group: "Mind", done: fromState("affirmation") },
+    { id: "chalisa", label: "Hanuman Chalisa", group: "Devotion", done: (d) => (logs[d]?.chalisa_count ?? 0) > 0 },
   ];
 }
+
+/** Habits that count on a given day: a declared rest day removes that habit (e.g. Gym) unless it was done anyway. */
+export const applicable = (tracked: TrackedHabit[], date: string) =>
+  tracked.filter((t) => !(t.rest?.(date) && !t.done(date)));
 
 export const pct = (n: number, d: number) => (d === 0 ? 0 : Math.round((n / d) * 100));
 
 /** Composite 0-100 "energy" for a day: habits, hydration and (when logged) sleep. */
 export function energyFor(date: string, tracked: TrackedHabit[], logs: Record<string, DailyLog>): number {
   const log = logs[date];
-  const habits = tracked.filter((t) => t.done(date)).length / tracked.length;
+  const app = applicable(tracked, date);
+  const habits = app.length ? app.filter((t) => t.done(date)).length / app.length : 1;
   const water = Math.min(1, (log?.water_ml ?? 0) / WATER_TARGET_ML);
   const hrs = sleepHours(log);
   if (hrs === null) return Math.round((habits * 0.6 + water * 0.4) * 100);
@@ -76,7 +82,8 @@ export function balanceScores(tracked: TrackedHabit[], today: string) {
   return BALANCE_AXES.map((a) => {
     const hs = tracked.filter((t) => (a.ids as readonly string[]).includes(t.id));
     const done = days.reduce((n, d) => n + hs.filter((h) => h.done(d)).length, 0);
-    return { ...a, value: pct(done, hs.length * 7) };
+    const possible = days.reduce((n, d) => n + applicable(hs, d).length, 0);
+    return { ...a, value: possible ? pct(done, possible) : 100 };
   });
 }
 
