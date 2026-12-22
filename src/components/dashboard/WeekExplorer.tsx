@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Panel } from "@/components/dashboard/widgets";
 import { PROTEIN_TARGET_G, WATER_TARGET_ML, formatHours, proteinG, sleepHours, weekKeys, type DailyLog } from "@/lib/daily";
-import { energyFor, pct, type TrackedHabit } from "@/lib/insights";
+import { applicable, energyFor, pct, type TrackedHabit } from "@/lib/insights";
 import { sfx } from "@/lib/sfx";
 import { toDateKey } from "@/lib/streak";
 
@@ -36,7 +36,7 @@ export function WeekExplorer({
 
   const live = days.filter((d) => d <= today);
   const done = tracked.reduce((n, t) => n + live.filter((d) => t.done(d)).length, 0);
-  const total = tracked.length * live.length;
+  const total = live.reduce((n, d) => n + applicable(tracked, d).length, 0); // rest-day gym slots don't count
   const perDay = days.map((d) => (d > today ? null : tracked.filter((t) => t.done(d)).length));
   const bestIdx = perDay.reduce<number>((b, v, i) => (v !== null && v > (perDay[b] ?? -1) ? i : b), 0);
 

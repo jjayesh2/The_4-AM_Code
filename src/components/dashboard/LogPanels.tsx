@@ -233,11 +233,15 @@ function SleepPanel({
 }: { log: DailyLog; save: Save; onWakeSaved: (hhmm: string) => Promise<WakeResult> }) {
   const saved = sleepSlots(log);
   const savedKey = JSON.stringify(saved);
-  const [slots, setSlots] = useState<SleepSlot[]>(saved);
+  const blank: SleepSlot = { start: "", end: "" };
+  const [slots, setSlots] = useState<SleepSlot[]>(saved.length ? saved : [blank]); // always show one row to type into
   const [wake, setWake] = useState(log.wake_time ?? "");
   const [note, setNote] = useState<string | null>(null);
   const [slotNote, setSlotNote] = useState<string | null>(null);
-  useEffect(() => { setSlots(JSON.parse(savedKey) as SleepSlot[]); }, [savedKey]);
+  useEffect(() => {
+    const fromDb = JSON.parse(savedKey) as SleepSlot[];
+    setSlots(fromDb.length ? fromDb : [{ start: "", end: "" }]);
+  }, [savedKey]);
   useEffect(() => { setWake(log.wake_time ?? ""); }, [log.wake_time]);
 
   const complete = slots.filter((x) => x.start && x.end && x.start !== x.end);
@@ -277,21 +281,32 @@ function SleepPanel({
           </span>
         </div>
         <p className="mt-1 text-[0.65rem] text-muted-foreground">Add every time you slept today — night sleep and naps. For example 1:00 AM → 6:00 AM, then 2:00 PM → 4:00 PM.</p>
-        <ul className="mt-2 space-y-2">
-          {slots.map((x, i) => (
-            <motion.li key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2">
-              <input type="time" aria-label={`Sleep ${i + 1} from`} className={field} value={x.start} onChange={(e) => setSlot(i, { start: e.target.value })} />
-              <span className="text-xs text-muted-foreground">to</span>
-              <input type="time" aria-label={`Sleep ${i + 1} to`} className={field} value={x.end} onChange={(e) => setSlot(i, { end: e.target.value })} />
-              <span className="w-12 shrink-0 text-right text-[0.65rem] text-muted-foreground">
-                {x.start && x.end && x.start !== x.end ? formatHours(slotMinutes(x) / 60) : ""}
-              </span>
-              <button aria-label={`Remove sleep ${i + 1}`} onClick={() => { setSlotNote(null); setSlots((cur) => cur.filter((_, j) => j !== i)); }}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-white/10 hover:text-destructive">
-                <X className="h-4 w-4" />
-              </button>
-            </motion.li>
-          ))}
+        <ul className="mt-3 space-y-3">
+          {slots.map((x, i) => {
+            const half = (!x.start || !x.end) && (x.start || x.end);
+            const same = !!x.start && x.start === x.end;
+            return (
+              <motion.li key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2">
+                  <input type="time" aria-label={`Sleep ${i + 1} from`} className={`${field} min-w-0`} value={x.start} onChange={(e) => setSlot(i, { start: e.target.value })} />
+                  <span className="text-xs text-muted-foreground">to</span>
+                  <input type="time" aria-label={`Sleep ${i + 1} to`} className={`${field} min-w-0`} value={x.end} onChange={(e) => setSlot(i, { end: e.target.value })} />
+                  <button aria-label={`Remove sleep ${i + 1}`}
+                    onClick={() => { setSlotNote(null); setSlots((cur) => (cur.length > 1 ? cur.filter((_, j) => j !== i) : [{ start: "", end: "" }])); }}
+                    className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-white/10 hover:text-destructive">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <p className="mt-1.5 text-right text-[0.65rem] text-muted-foreground">
+                  {x.start && x.end && !same ? `${formatHours(slotMinutes(x) / 60)} (to the next day if “to” is earlier)`
+                    : half ? "Fill in both times for this slot."
+                    : same ? "Start and end can't be the same."
+                    : "Slot " + (i + 1)}
+                </p>
+              </motion.li>
+            );
+          })}
         </ul>
         <div className="mt-2 flex flex-wrap gap-2">
           <button className={btn} disabled={slots.length >= MAX_SLOTS}

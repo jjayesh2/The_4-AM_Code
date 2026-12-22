@@ -9,7 +9,7 @@ import { formatMinutes } from "@/lib/habits";
 import { WATER_TARGET_ML, shiftDate, weeksLeftInYear, type DailyLog } from "@/lib/daily";
 import { sfx } from "@/lib/sfx";
 import {
-  balanceScores, energyFor, lastNDays, pct, weekKeys,
+  applicable, balanceScores, energyFor, lastNDays, pct, weekKeys,
   type HabitStates, type TrackedHabit,
 } from "@/lib/insights";
 import { GOALS } from "@/components/Progress";
@@ -115,9 +115,10 @@ export function WeekTasksCard({
   const days = weekKeys(shiftDate(today, -7 * offset));
   const canBack = days[0]! > weekKeys(earliest)[0]!;
   const elapsed = days.filter((d) => d <= today);
-  const per = days.map((d) => (d > today ? null : tracked.filter((t) => t.done(d)).length));
+  const app = days.map((d) => applicable(tracked, d)); // a gym rest day drops the Gym slot
+  const per = days.map((d, i) => (d > today ? null : app[i]!.filter((t) => t.done(d)).length));
   const done = per.reduce<number>((n, v) => n + (v ?? 0), 0);
-  const total = tracked.length * elapsed.length;
+  const total = elapsed.reduce((n, d) => n + applicable(tracked, d).length, 0);
   const p = pct(done, total);
   const go = (n: number) => {
     sfx.open();
@@ -147,17 +148,20 @@ export function WeekTasksCard({
           <div className="mt-4 grid grid-cols-7 gap-1.5">
             {days.map((d, i) => {
               const n = per[i] ?? null;
+              const slots = app[i]!.length;
+              const rested = slots < tracked.length;
               return (
                 <div key={d} className="flex flex-col items-center gap-1">
-                  <span className="text-[0.55rem] text-muted-foreground">{n === null ? "" : `${pct(n, tracked.length)}%`}</span>
+                  <span className="text-[0.55rem] text-muted-foreground">{n === null ? "" : `${pct(n, slots)}%`}</span>
                   <div className="flex w-full flex-col-reverse gap-[2px]">
-                    {tracked.map((_, s) => (
+                    {app[i]!.map((_, s) => (
                       <span key={s} className={`h-[5px] rounded-full ${n !== null && s < n ? "bg-primary" : "bg-white/10"}`} />
                     ))}
                   </div>
                   <span className={`text-[0.55rem] tracking-wider ${d === today ? "font-bold text-accent" : "text-muted-foreground"}`}>
                     {DAY_SHORT[i]}
                   </span>
+                  <span className="h-2 text-[0.5rem] leading-none" title={rested ? "Gym rest day — gym slot removed" : undefined}>{rested ? "😴" : ""}</span>
                 </div>
               );
             })}
@@ -216,7 +220,10 @@ export function HabitsLineCard({ tracked, today }: { tracked: TrackedHabit[]; to
           const pts: [number, number][] = days
             .map((d, i) => [i, d] as const)
             .filter(([, d]) => d <= today)
-            .map(([i, d]) => [x(i), y(hs.filter((h) => h.done(d)).length / hs.length)]);
+            .map(([i, d]) => {
+              const ap = applicable(hs, d);
+              return [x(i), y(ap.length ? ap.filter((h) => h.done(d)).length / ap.length : 1)] as [number, number];
+            });
           if (pts.length < 2) return null;
           const line = smooth(pts);
           return (
@@ -379,7 +386,7 @@ export function LifeBalanceCard({ tracked, today }: { tracked: TrackedHabit[]; t
 /* ---------------- All habits ---------------- */
 export function AllHabitsCard({ tracked, today }: { tracked: TrackedHabit[]; today: string }) {
   const days = weekKeys(today);
-  const groups = ["Discipline", "Health", "Mind"] as const;
+  const groups = ["Discipline", "Health", "Mind", "Devotion"] as const;
   return (
     <Panel title="All habits · this week" className="lg:col-span-3 lg:row-span-2">
       <div className="space-y-5">
